@@ -132,3 +132,9 @@ npm run build:client
 ## License
 
 ISC
+
+---
+
+## Deployment Note
+
+Backend API and MongoDB Atlas database connectivity verified live (2026-12-26).
