@@ -3,7 +3,7 @@ import { apiUrl } from '../utils/api';
 import { useSearchParams } from 'react-router-dom';
 import { Mail, Phone, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react';
 import { useConfig } from '../context/ConfigContext';
-import { getWhatsAppInquiryUrl } from '../utils/whatsapp';
+import { getWhatsAppInquiryUrl, DEFAULT_WHATSAPP_DISPLAY } from '../utils/whatsapp';
 
 export default function Contact() {
   const { settings } = useConfig();
@@ -117,7 +117,7 @@ export default function Contact() {
               <div>
                 <h4 className="font-semibold text-stone-900">Phone & WhatsApp</h4>
                 <p className="text-stone-500 mt-0.5">
-                  {settings?.whatsappNumber ? `+${settings.whatsappNumber}` : 'Configure via Admin → Store Settings'}
+                  {settings?.whatsappNumber ? `+${settings.whatsappNumber}` : DEFAULT_WHATSAPP_DISPLAY}
                 </p>
               </div>
             </div>

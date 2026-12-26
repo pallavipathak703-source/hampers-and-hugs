@@ -100,12 +100,16 @@ export const CartProvider = ({ children }) => {
   }, 0);
 
   const freeShippingThreshold = settings?.freeShippingThreshold ?? 1499;
-  const defaultShippingFee = settings?.defaultShippingFee ?? 100;
+  const defaultShippingFee = Number(settings?.defaultShippingFee ?? 100);
 
-  const isFreeShipping = subtotal >= freeShippingThreshold || subtotal === 0;
-  const shippingFee = isFreeShipping ? 0 : defaultShippingFee;
+  // Shipping rule:
+  // - Ready-made hampers already include shipping (₹0).
+  // - Customised hampers apply the configured shipping charge once per order.
+  const hasCustomHamper = cart.some((item) => item.itemType === 'custom_hamper');
+  const shippingFee = cart.length === 0 ? 0 : hasCustomHamper ? defaultShippingFee : 0;
+  const isFreeShipping = shippingFee === 0;
   const grandTotal = subtotal + shippingFee;
-  const amountNeededForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
+  const amountNeededForFreeShipping = 0;
 
   return (
     <CartContext.Provider
@@ -114,6 +118,8 @@ export const CartProvider = ({ children }) => {
         itemCount,
         subtotal,
         shippingFee,
+        defaultShippingFee,
+        hasCustomHamper,
         grandTotal,
         isFreeShipping,
         freeShippingThreshold,

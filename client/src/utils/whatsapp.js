@@ -2,26 +2,51 @@
  * Helper to build direct WhatsApp links for general inquiries and order confirmations
  */
 
-// Clean phone number (strip spaces, dashes, +, etc.)
+export const DEFAULT_WHATSAPP_NUMBER = '918591530378';
+export const DEFAULT_WHATSAPP_DISPLAY = '+91 8591530378';
+
+// Clean phone number (strip spaces, dashes, +, etc.) and normalize 10-digit Indian numbers
 export const cleanPhoneNumber = (phone) => {
   if (!phone) return '';
-  return phone.toString().replace(/[^0-9]/g, '');
+  const digits = phone.toString().replace(/[^0-9]/g, '');
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+};
+
+// Resolve business WhatsApp number, always falling back to the store number
+export const resolveWhatsAppNumber = (phoneNumber = '') => {
+  return cleanPhoneNumber(phoneNumber) || DEFAULT_WHATSAPP_NUMBER;
+};
+
+// Derive readable order type from order items
+export const getOrderTypeLabel = (items = []) => {
+  if (!Array.isArray(items) || items.length === 0) return 'Order';
+  const hasCustom = items.some((item) => item.itemType === 'custom_hamper');
+  const hasReadyMade = items.some((item) => item.itemType !== 'custom_hamper');
+  if (hasCustom && hasReadyMade) return 'Mixed (Ready-Made + Customised Hamper)';
+  if (hasCustom) return 'Customised Hamper';
+  return 'Ready-Made Hamper';
 };
 
 // Generate general inquiry WhatsApp link
 export const getWhatsAppInquiryUrl = (phoneNumber = '', customMessage = '') => {
-  const phone = cleanPhoneNumber(phoneNumber);
-  const message = customMessage || "Hi Hampers & Hugs! 🌸 I would like to inquire about your bespoke gift hampers.";
+  const phone = resolveWhatsAppNumber(phoneNumber);
+  const message =
+    customMessage ||
+    'Hi Hampers & Hugs! 🌸 I would like to inquire about your gift hampers.';
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 };
 
 // Generate Order Placement WhatsApp link
 export const getWhatsAppOrderUrl = (order, phoneNumber = '') => {
-  const phone = cleanPhoneNumber(phoneNumber);
+  const phone = resolveWhatsAppNumber(phoneNumber);
+  const orderType = getOrderTypeLabel(order.items);
+  const shippingFee = Number(order.shippingFee) || 0;
 
-  let message = `*🌸 NEW ORDER REQUEST - HAMPERS & HUGS 🌸*\n\n`;
+  let message = `*🌸 NEW ORDER - HAMPERS & HUGS 🌸*\n\n`;
   message += `*Order Reference:* ${order.orderId || 'PENDING'}\n`;
-  message += `*Status:* Awaiting Confirmation & Payment\n\n`;
+  message += `*Order Type:* ${orderType}\n`;
+  message += `*Status:* Awaiting Confirmation\n\n`;
 
   message += `*👤 Customer Details:*\n`;
   message += `• Name: ${order.customer?.name || 'Customer'}\n`;
@@ -36,8 +61,10 @@ export const getWhatsAppOrderUrl = (order, phoneNumber = '') => {
   }
 
   if (order.isGift) {
-    message += `\n*🎁 Gift Recipient:*\n`;
-    message += `• Recipient Name: ${order.giftRecipient?.name || 'N/A'}\n`;
+    message += `\n*🎁 Gift Details:*\n`;
+    if (order.giftRecipient?.name) {
+      message += `• Recipient Name: ${order.giftRecipient.name}\n`;
+    }
     if (order.giftRecipient?.phone) {
       message += `• Recipient Phone: ${order.giftRecipient.phone}\n`;
     }
@@ -46,11 +73,12 @@ export const getWhatsAppOrderUrl = (order, phoneNumber = '') => {
     }
   }
 
-  message += `\n*🛍️ Order Items:*\n`;
+  message += `\n*🛍️ Ordered Products:*\n`;
   if (order.items && order.items.length > 0) {
     order.items.forEach((item, index) => {
+      const qty = Number(item.quantity) || 1;
       if (item.itemType === 'custom_hamper') {
-        message += `${index + 1}. *Bespoke Custom Hamper* (Qty: ${item.quantity || 1}) - ₹${item.price}\n`;
+        message += `${index + 1}. *${item.name || 'Customised Hamper'}* [Customised] (Qty: ${qty}) - ₹${item.price * qty}\n`;
         message += `   • Occasion: ${item.customHamperDetails?.occasion || 'Special'}\n`;
         message += `   • Recipient: ${item.customHamperDetails?.recipient || 'Loved One'}\n`;
         message += `   • Box: ${item.customHamperDetails?.giftBox?.name || 'Signature Box'}\n`;
@@ -60,10 +88,11 @@ export const getWhatsAppOrderUrl = (order, phoneNumber = '') => {
         }
         message += `   • Items Inside:\n`;
         item.customHamperDetails?.selectedItems?.forEach((subItem) => {
-          message += `     - ${subItem.name} (x${subItem.quantity || 1}) - ₹${subItem.price * (subItem.quantity || 1)}\n`;
+          const subQty = Number(subItem.quantity) || 1;
+          message += `     - ${subItem.name} (x${subQty}) - ₹${subItem.price * subQty}\n`;
         });
       } else {
-        message += `${index + 1}. *${item.name}* (Qty: ${item.quantity}) - ₹${item.price * item.quantity}\n`;
+        message += `${index + 1}. *${item.name}* [Ready-Made] (Qty: ${qty}) - ₹${item.price * qty}\n`;
       }
     });
   }
@@ -73,15 +102,18 @@ export const getWhatsAppOrderUrl = (order, phoneNumber = '') => {
   if (order.packagingFee > 0) {
     message += `• Packaging & Card: ₹${order.packagingFee}\n`;
   }
-  message += `• Shipping: ${order.shippingFee === 0 ? 'FREE' : `₹${order.shippingFee}`}\n`;
+  message += `• Shipping: ${shippingFee === 0 ? '₹0 (Included)' : `₹${shippingFee}`}\n`;
   message += `• *Grand Total: ₹${order.grandTotal || 0}*\n`;
-  message += `• Payment Preference: ${order.paymentMethod?.toUpperCase() || 'WHATSAPP'}\n\n`;
-
-  if (order.customerNotes) {
-    message += `*📝 Customer Note:* ${order.customerNotes}\n\n`;
+  message += `• Payment Method: ${order.paymentMethod?.toUpperCase() || 'WHATSAPP'}\n`;
+  if (order.utrNumber) {
+    message += `• UTR / Ref: ${order.utrNumber}\n`;
   }
 
-  message += `_Please review and confirm order availability and payment details. Thank you!_`;
+  if (order.customerNotes) {
+    message += `\n*📝 Customer Note:* ${order.customerNotes}\n`;
+  }
+
+  message += `\n_Please review and confirm my order details. Thank you!_`;
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 };

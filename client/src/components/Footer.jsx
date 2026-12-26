@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gift, Sparkles, Truck, Mail, MessageCircle } from 'lucide-react';
 import { useConfig } from '../context/ConfigContext';
-import { getWhatsAppInquiryUrl } from '../utils/whatsapp';
+import { getWhatsAppInquiryUrl, DEFAULT_WHATSAPP_DISPLAY } from '../utils/whatsapp';
 import { BRAND } from '../data/catalog';
 
 function InstagramIcon({ className = 'w-3.5 h-3.5' }) {
@@ -185,7 +185,7 @@ export default function Footer() {
                 WhatsApp:{' '}
                 {settings?.whatsappNumber
                   ? `+${settings.whatsappNumber}`
-                  : 'Configured via Admin'}
+                  : DEFAULT_WHATSAPP_DISPLAY}
               </p>
               <p>Hours: {BRAND.hours}</p>
               <p className="text-stone-500 pt-1">{BRAND.location}</p>

@@ -14,7 +14,7 @@ import {
 import confetti from 'canvas-confetti';
 import { formatPrice } from '../utils/currency';
 import { useConfig } from '../context/ConfigContext';
-import { getWhatsAppOrderUrl } from '../utils/whatsapp';
+import { getWhatsAppOrderUrl, DEFAULT_WHATSAPP_DISPLAY } from '../utils/whatsapp';
 
 export default function OrderConfirmation() {
   const { orderId } = useParams();
@@ -191,7 +191,7 @@ export default function OrderConfirmation() {
         )}
 
         {/* WhatsApp Action Button */}
-        {(isWhatsAppOrder || (isUpiOrder && isPaymentPending)) && settings?.whatsappNumber && (
+        {(isWhatsAppOrder || (isUpiOrder && isPaymentPending) || order.orderId) && (
           <div className="pt-2">
             <a
               href={waUrl}
@@ -203,7 +203,7 @@ export default function OrderConfirmation() {
               <span>
                 {isUpiOrder
                   ? 'Share Payment Screenshot / UTR on WhatsApp'
-                  : `Send Order to WhatsApp Concierge (+${settings.whatsappNumber})`}
+                  : `Confirm Order on WhatsApp (${DEFAULT_WHATSAPP_DISPLAY})`}
               </span>
             </a>
             <span className="text-[11px] text-stone-400 block mt-2">
@@ -306,7 +306,7 @@ export default function OrderConfirmation() {
           )}
           <div className="flex justify-between">
             <span>Shipping & Handling:</span>
-            <span>{order.shippingFee === 0 ? <strong className="text-emerald-700">FREE</strong> : formatPrice(order.shippingFee)}</span>
+            <span>{order.shippingFee === 0 ? <strong className="text-emerald-700">₹0 (Included)</strong> : formatPrice(order.shippingFee)}</span>
           </div>
           <div className="pt-3 border-t border-blush-200 flex justify-between items-baseline font-bold text-burgundy-950">
             <span className="text-sm">Grand Total:</span>

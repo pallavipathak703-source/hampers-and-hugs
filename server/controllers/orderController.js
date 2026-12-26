@@ -185,9 +185,13 @@ const createOrder = async (req, res, next) => {
       }
     }
 
-    // Shipping fee rule: Free above freeShippingThreshold
+    // Shipping rule:
+    // - Ready-made hampers already include shipping in their price (₹0).
+    // - Customised hampers apply the configured shipping charge once per order.
     const itemsTotal = calculatedSubtotal + calculatedPackagingFee;
-    const shippingFee = itemsTotal >= settings.freeShippingThreshold ? 0 : settings.defaultShippingFee;
+    const hasCustomHamper = validatedItems.some((item) => item.itemType === 'custom_hamper');
+    const configuredShippingFee = Number(settings.defaultShippingFee ?? 100);
+    const shippingFee = hasCustomHamper ? configuredShippingFee : 0;
     const grandTotal = itemsTotal + shippingFee;
 
     const uniqueOrderId = generateOrderId();

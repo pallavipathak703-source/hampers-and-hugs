@@ -144,9 +144,9 @@ export default function HamperBuilder() {
   const currentHamperTotal = itemsSubtotal + boxCost;
   const totalItemCount = selectedItemsArray.reduce((sum, entry) => sum + entry.quantity, 0);
 
-  const freeShippingThreshold = settings?.freeShippingThreshold ?? 1499;
-  const defaultShippingFee = settings?.defaultShippingFee ?? 100;
-  const shippingFee = currentHamperTotal >= freeShippingThreshold ? 0 : defaultShippingFee;
+  const defaultShippingFee = Number(settings?.defaultShippingFee ?? 100);
+  // Customised hampers apply the configured shipping charge (not included in item prices)
+  const shippingFee = defaultShippingFee;
   const grandTotal = currentHamperTotal + shippingFee;
 
   // Add item handler

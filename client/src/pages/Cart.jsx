@@ -23,10 +23,9 @@ export default function Cart() {
     itemCount,
     subtotal,
     shippingFee,
+    defaultShippingFee,
+    hasCustomHamper,
     grandTotal,
-    isFreeShipping,
-    freeShippingThreshold,
-    amountNeededForFreeShipping,
     updateQuantity,
     removeFromCart,
     clearCart,
@@ -77,8 +76,6 @@ export default function Cart() {
     );
   }
 
-  const freeShippingProgress = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
-
   // Separate packaging charges inside custom hampers so the summary is transparent
   const packagingCharges = cart.reduce((sum, item) => {
     if (item.itemType === 'custom_hamper' && item.customHamperDetails) {
@@ -113,26 +110,21 @@ export default function Cart() {
         </button>
       </div>
 
-      {/* Free Shipping Progress Indicator */}
+      {/* Shipping Rule Info Banner */}
       <div className="bg-cream-100/70 rounded-2xl p-4 border border-blush-200 mb-8 max-w-4xl">
-        <div className="flex items-center justify-between text-xs mb-2">
-          <div className="flex items-center gap-2">
-            <Truck className="w-4 h-4 text-burgundy-900" />
-            <span className="font-semibold text-stone-800">
-              {isFreeShipping ? (
-                <span className="text-emerald-700 font-bold">🎉 Congratulations! You have unlocked FREE Pan-India Delivery!</span>
-              ) : (
-                <span>Add <strong className="text-burgundy-900">{formatPrice(amountNeededForFreeShipping)}</strong> more to get FREE Delivery!</span>
-              )}
-            </span>
-          </div>
-          <span className="text-stone-500 font-semibold">{freeShippingProgress}%</span>
-        </div>
-        <div className="w-full h-2.5 bg-blush-100 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-blush-400 to-burgundy-800 rounded-full transition-all duration-500"
-            style={{ width: `${freeShippingProgress}%` }}
-          />
+        <div className="flex items-center gap-2 text-xs">
+          <Truck className="w-4 h-4 text-burgundy-900 shrink-0" />
+          <span className="font-semibold text-stone-800">
+            {hasCustomHamper ? (
+              <span>
+                Customised hamper shipping: <strong className="text-burgundy-900">{formatPrice(defaultShippingFee)}</strong> applied once per order (ready-made hamper shipping is already included at ₹0).
+              </span>
+            ) : (
+              <span className="text-emerald-700 font-bold">
+                Shipping is already included in ready-made hamper prices (₹0 delivery charge).
+              </span>
+            )}
+          </span>
         </div>
       </div>
 
@@ -330,7 +322,7 @@ export default function Cart() {
 
               <div className="flex justify-between">
                 <span>Delivery Charges:</span>
-                <span>{shippingFee === 0 ? <strong className="text-emerald-700 font-bold">FREE</strong> : formatPrice(shippingFee)}</span>
+                <span>{shippingFee === 0 ? <strong className="text-emerald-700 font-bold">₹0 (Included)</strong> : formatPrice(shippingFee)}</span>
               </div>
 
               <div className="pt-3 border-t border-blush-200 flex justify-between items-baseline text-base font-bold text-burgundy-950">

@@ -146,23 +146,16 @@ export default function Checkout() {
       }
 
       const createdOrder = data.order;
+      const waUrl = getWhatsAppOrderUrl(createdOrder, settings?.whatsappNumber);
 
-      // Handle UPI QR Payment Method
-      if (paymentMethod === 'upi') {
-        const waUrl = getWhatsAppOrderUrl(createdOrder, settings?.whatsappNumber);
+      // Open WhatsApp order confirmation chat cleanly (user can also tap the button on confirmation page if popups are blocked)
+      if (paymentMethod === 'whatsapp' || paymentMethod === 'upi' || paymentMethod === 'cod') {
+        try {
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        } catch {
+          // Confirmation page still provides the direct WhatsApp link
+        }
         clearCart();
-        navigate(`/order-confirmation/${createdOrder.orderId}`, {
-          state: { order: createdOrder, waUrl },
-        });
-        return;
-      }
-
-      // Handle WhatsApp Payment Method
-      if (paymentMethod === 'whatsapp') {
-        const waUrl = getWhatsAppOrderUrl(createdOrder, settings?.whatsappNumber);
-        // Clear local cart
-        clearCart();
-        // Redirect to Confirmation Page with waUrl in state
         navigate(`/order-confirmation/${createdOrder.orderId}`, {
           state: { order: createdOrder, waUrl },
         });
@@ -178,17 +171,9 @@ export default function Checkout() {
         // Scaffolded test mode flow:
         clearCart();
         navigate(`/order-confirmation/${createdOrder.orderId}`, {
-          state: { order: createdOrder },
+          state: { order: createdOrder, waUrl },
         });
         return;
-      }
-
-      // Handle COD
-      if (paymentMethod === 'cod') {
-        clearCart();
-        navigate(`/order-confirmation/${createdOrder.orderId}`, {
-          state: { order: createdOrder },
-        });
       }
     } catch (err) {
       console.error('Order placement error:', err);
@@ -746,7 +731,7 @@ export default function Checkout() {
                 </div>
                 <div className="flex justify-between">
                   <span>Delivery Charges:</span>
-                  <span>{shippingFee === 0 ? <strong className="text-emerald-700">FREE</strong> : formatPrice(shippingFee)}</span>
+                  <span>{shippingFee === 0 ? <strong className="text-emerald-700">₹0 (Included)</strong> : formatPrice(shippingFee)}</span>
                 </div>
 
                 <div className="pt-3 border-t border-blush-200 flex justify-between items-baseline font-bold text-burgundy-950">
