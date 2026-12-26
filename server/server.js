@@ -5,6 +5,10 @@ const morgan = require('morgan');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const { getDbStatus } = require('./config/db');
+const {
+  requireDiagnosticAuth,
+  createNetworkDiagnosticHandler,
+} = require('./utils/networkDiagnostic');
 const errorHandler = require('./middleware/errorHandler');
 
 // Load environment variables
@@ -92,6 +96,9 @@ app.get('/api/health', (req, res) => {
     database,
   });
 });
+
+// Temporary protected read-only DNS/TLS diagnostic (remove after Atlas diagnosis)
+app.get('/api/health/network', requireDiagnosticAuth, createNetworkDiagnosticHandler());
 
 // Mount Routes
 app.use('/api/products', require('./routes/productRoutes'));
