@@ -9,8 +9,28 @@ const READY_STATES = {
 };
 
 let lastErrorCategory = null;
+let lastErrorName = null;
+let lastErrorCode = null;
 let dnsRetryAttempted = false;
 let listenersAttached = false;
+
+const sanitizeErrorToken = (value) => {
+  if (value === undefined || value === null || value === '') return null;
+  const str = String(value).trim();
+  return /^[A-Za-z0-9_.-]{1,64}$/.test(str) ? str : null;
+};
+
+const clearDbError = () => {
+  lastErrorCategory = null;
+  lastErrorName = null;
+  lastErrorCode = null;
+};
+
+const recordDbError = (error) => {
+  lastErrorCategory = classifyDbError(error);
+  lastErrorName = sanitizeErrorToken(error?.name);
+  lastErrorCode = sanitizeErrorToken(error?.code);
+};
 
 const classifyDbError = (error) => {
   const msg = String(error?.message || '').toLowerCase();
@@ -54,10 +74,10 @@ const attachListeners = () => {
   listenersAttached = true;
 
   mongoose.connection.on('connected', () => {
-    lastErrorCategory = null;
+    clearDbError();
   });
   mongoose.connection.on('error', (err) => {
-    lastErrorCategory = classifyDbError(err);
+    recordDbError(err);
     console.error(`MongoDB runtime error (${lastErrorCategory})`);
   });
   mongoose.connection.on('disconnected', () => {
@@ -74,6 +94,8 @@ const connectDB = async () => {
 
   if (isProduction && !uri) {
     lastErrorCategory = 'MONGODB_URI_MISSING';
+    lastErrorName = null;
+    lastErrorCode = null;
     console.error('MONGODB_URI is not configured in production environment.');
     return;
   }
@@ -84,7 +106,7 @@ const connectDB = async () => {
 
   try {
     const conn = await mongoose.connect(targetUri, connectOptions);
-    lastErrorCategory = null;
+    clearDbError();
     console.log(`MongoDB Connected: ${conn.connection.host}`);
     return;
   } catch (error) {
@@ -95,18 +117,18 @@ const connectDB = async () => {
       try {
         dns.setServers(['8.8.8.8', '1.1.1.1']);
         const conn = await mongoose.connect(targetUri, connectOptions);
-        lastErrorCategory = null;
+        clearDbError();
         console.log(`MongoDB Connected via public DNS fallback: ${conn.connection.host}`);
         return;
       } catch (retryError) {
-        lastErrorCategory = classifyDbError(retryError);
+        recordDbError(retryError);
         console.error(`Error connecting to MongoDB after DNS fallback (${lastErrorCategory})`);
         console.warn('Server running, but MongoDB connection failed.');
         return;
       }
     }
 
-    lastErrorCategory = classifyDbError(error);
+    recordDbError(error);
     console.error(`Error connecting to MongoDB (${lastErrorCategory})`);
     console.warn('Server running, but MongoDB connection failed.');
   }
@@ -119,6 +141,8 @@ const getDbStatus = () => ({
   usesAtlasSrv: Boolean((process.env.MONGODB_URI || '').trim().startsWith('mongodb+srv://')),
   dnsRetryAttempted,
   lastErrorCategory,
+  lastErrorName,
+  lastErrorCode,
 });
 
 module.exports = connectDB;
