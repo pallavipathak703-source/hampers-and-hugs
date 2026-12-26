@@ -1,3 +1,4 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
 
 const READY_STATES = {
@@ -8,18 +9,25 @@ const READY_STATES = {
 };
 
 let lastErrorCategory = null;
+let dnsRetryAttempted = false;
 let listenersAttached = false;
 
 const classifyDbError = (error) => {
   const msg = String(error?.message || '').toLowerCase();
-  const code = String(error?.code || '');
-  if (!process.env.MONGODB_URI) return 'MONGODB_URI_MISSING';
+  const code = String(error?.code || '').toUpperCase();
+  if (!(process.env.MONGODB_URI || '').trim()) return 'MONGODB_URI_MISSING';
   if (msg.includes('authentication failed') || msg.includes('bad auth') || code === '18') {
     return 'AUTH_FAILED';
   }
-  if (msg.includes('querysrv') || msg.includes('enotfound') || msg.includes('econnrefused')) {
-    return 'DNS_OR_SRV_ERROR';
+  if (msg.includes('querysrv')) {
+    if (msg.includes('enotfound') || code === 'ENOTFOUND') return 'QUERY_SRV_ENOTFOUND';
+    if (msg.includes('econnrefused') || code === 'ECONNREFUSED') return 'QUERY_SRV_ECONNREFUSED';
+    if (msg.includes('etimeout') || code === 'ETIMEOUT') return 'QUERY_SRV_TIMEOUT';
+    return 'QUERY_SRV_ERROR';
   }
+  if (msg.includes('querytxt')) return 'QUERY_TXT_ERROR';
+  if (msg.includes('enotfound') || code === 'ENOTFOUND') return 'HOST_ENOTFOUND';
+  if (msg.includes('econnrefused') || code === 'ECONNREFUSED') return 'TCP_ECONNREFUSED';
   if (msg.includes('ip') || msg.includes('whitelist') || msg.includes('ssl') || msg.includes('tlsv1')) {
     return 'NETWORK_ACCESS_OR_TLS_BLOCKED';
   }
@@ -27,6 +35,18 @@ const classifyDbError = (error) => {
     return 'SERVER_SELECTION_TIMEOUT';
   }
   return 'CONNECTION_ERROR';
+};
+
+const isSrvDnsError = (error) => {
+  const msg = String(error?.message || '').toLowerCase();
+  const code = String(error?.code || '').toUpperCase();
+  return (
+    msg.includes('querysrv') ||
+    msg.includes('querytxt') ||
+    code === 'ECONNREFUSED' ||
+    code === 'ENOTFOUND' ||
+    code === 'ETIMEOUT'
+  );
 };
 
 const attachListeners = () => {
@@ -47,6 +67,7 @@ const attachListeners = () => {
 
 const connectDB = async () => {
   attachListeners();
+  dnsRetryAttempted = false;
 
   const uri = (process.env.MONGODB_URI || '').trim();
   const isProduction = process.env.NODE_ENV === 'production';
@@ -58,14 +79,33 @@ const connectDB = async () => {
   }
 
   const targetUri = uri || 'mongodb://127.0.0.1:27017/hampers_and_hugs';
+  const usesSrv = targetUri.startsWith('mongodb+srv://');
+  const connectOptions = { serverSelectionTimeoutMS: 10000 };
 
   try {
-    const conn = await mongoose.connect(targetUri, {
-      serverSelectionTimeoutMS: 10000,
-    });
+    const conn = await mongoose.connect(targetUri, connectOptions);
     lastErrorCategory = null;
     console.log(`MongoDB Connected: ${conn.connection.host}`);
+    return;
   } catch (error) {
+    if (usesSrv && isSrvDnsError(error)) {
+      const initialCategory = classifyDbError(error);
+      console.warn(`Initial Atlas SRV lookup failed (${initialCategory}); retrying with public DNS fallback...`);
+      dnsRetryAttempted = true;
+      try {
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+        const conn = await mongoose.connect(targetUri, connectOptions);
+        lastErrorCategory = null;
+        console.log(`MongoDB Connected via public DNS fallback: ${conn.connection.host}`);
+        return;
+      } catch (retryError) {
+        lastErrorCategory = classifyDbError(retryError);
+        console.error(`Error connecting to MongoDB after DNS fallback (${lastErrorCategory})`);
+        console.warn('Server running, but MongoDB connection failed.');
+        return;
+      }
+    }
+
     lastErrorCategory = classifyDbError(error);
     console.error(`Error connecting to MongoDB (${lastErrorCategory})`);
     console.warn('Server running, but MongoDB connection failed.');
@@ -77,6 +117,7 @@ const getDbStatus = () => ({
   connected: mongoose.connection.readyState === 1,
   uriConfigured: Boolean((process.env.MONGODB_URI || '').trim()),
   usesAtlasSrv: Boolean((process.env.MONGODB_URI || '').trim().startsWith('mongodb+srv://')),
+  dnsRetryAttempted,
   lastErrorCategory,
 });
 
