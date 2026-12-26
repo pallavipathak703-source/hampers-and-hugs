@@ -1,0 +1,16 @@
+{
+  "name": "hamper-and-hugs",
+  "version": "1.0.0",
+  "description": "Hampers & Hugs - A little hamper, a lot of hugs. Production E-Commerce & Hamper Builder Platform",
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "seed": "cd server && npm run seed",
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "build:client": "cd client && npm run build",
+    "test": "cd server && npm test"
+  },
+  "keywords": ["ecommerce", "gift-hampers", "react", "express", "mongodb"],
+  "author": "Hampers & Hugs",
+  "license": "ISC"
+}

@@ -1,0 +1,215 @@
+{
+  "info": {
+    "_postman_id": "hampers-and-hugs-api-v1",
+    "name": "Hampers & Hugs REST API",
+    "description": "Comprehensive REST API collection for Hampers & Hugs e-commerce gifting platform.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5050/api",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get Ready-Made Hampers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?type=ready_made",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [{ "key": "type", "value": "ready_made" }]
+            }
+          }
+        },
+        {
+          "name": "Get Products Filtered by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?category=Jewellery Hampers",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [{ "key": "category", "value": "Jewellery Hampers" }]
+            }
+          }
+        },
+        {
+          "name": "Get Builder Catalog Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/builder/catalog",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "builder", "catalog"]
+            }
+          }
+        },
+        {
+          "name": "Get Product by Slug / ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/golden-hour-jewellery-treasure-box",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "golden-hour-jewellery-treasure-box"]
+            }
+          }
+        },
+        {
+          "name": "Admin: Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Luxe Rosebud Gift Box\",\n  \"description\": \"A gorgeous curated gift set with rose scented candles and treats.\",\n  \"price\": 1499,\n  \"category\": \"Birthday Hampers\",\n  \"images\": [\"https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=800\"],\n  \"stock\": 20,\n  \"isReadyMadeHamper\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order (Ready-made or Custom Hamper)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Sample Customer\",\n    \"phone\": \"0000000000\",\n    \"email\": \"customer@example.com\"\n  },\n  \"shippingAddress\": {\n    \"street\": \"Sample Address\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"pincode\": \"400001\",\n    \"landmark\": \"Near Landmark\"\n  },\n  \"isGift\": true,\n  \"giftRecipient\": {\n    \"name\": \"Sample Recipient\",\n    \"phone\": \"0000000000\",\n    \"giftMessage\": \"Wishing you lots of love and happiness!\"\n  },\n  \"paymentMethod\": \"whatsapp\",\n  \"items\": [\n    {\n      \"itemType\": \"ready_made\",\n      \"name\": \"Sample Hamper\",\n      \"price\": 700,\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "Get Order By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/HNH-20261014-1234",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "HNH-20261014-1234"]
+            }
+          }
+        },
+        {
+          "name": "Admin: Get All Orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "Admin: Get Order Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/orders/stats/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "stats", "summary"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current Admin Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Store Settings",
+      "item": [
+        {
+          "name": "Get Settings (Packaging, Ribbons, Shipping)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settings",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
