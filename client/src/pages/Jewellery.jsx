@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X, Info, Sparkles, ArrowRight } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import { apiUrl } from '../utils/api';
 import { JEWELLERY_CATEGORIES, PLACEHOLDER_PRODUCTS } from '../data/catalog';
 
 export default function Jewellery() {
@@ -14,7 +15,7 @@ export default function Jewellery() {
     let active = true;
     const load = async () => {
       try {
-        const res = await fetch('/api/products?limit=100');
+        const res = await fetch(apiUrl('/api/products?limit=100'));
         if (!res.ok) return;
         const data = await res.json();
         if (!active) return;

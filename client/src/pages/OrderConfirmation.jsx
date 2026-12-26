@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { apiUrl } from '../utils/api';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -47,7 +48,7 @@ export default function OrderConfirmation() {
     if (!order && orderId) {
       const fetchOrder = async () => {
         try {
-          const res = await fetch(`/api/orders/${orderId}`);
+          const res = await fetch(apiUrl(`/api/orders/${orderId}`));
           if (res.ok) {
             const data = await res.json();
             setOrder(data.order);

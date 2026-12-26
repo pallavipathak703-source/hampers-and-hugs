@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiUrl } from '../utils/api';
 import {
   Package,
   ShoppingBag,
@@ -108,7 +109,7 @@ export default function AdminDashboard() {
   // Fetch Dashboard Stats
   const fetchStats = async () => {
     try {
-      const res = await fetch('/api/orders/stats/summary', {
+      const res = await fetch(apiUrl('/api/orders/stats/summary'), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -129,7 +130,7 @@ export default function AdminDashboard() {
       if (productTypeFilter === 'builder') url += '&type=builder';
       if (productSearch.trim()) url += `&search=${encodeURIComponent(productSearch.trim())}`;
 
-      const res = await fetch(url);
+      const res = await fetch(apiUrl(url));
       if (res.ok) {
         const data = await res.json();
         setProducts(data.products || []);
@@ -149,7 +150,7 @@ export default function AdminDashboard() {
       if (orderStatusFilter !== 'All') url += `&status=${encodeURIComponent(orderStatusFilter)}`;
       if (orderSearch.trim()) url += `&search=${encodeURIComponent(orderSearch.trim())}`;
 
-      const res = await fetch(url, {
+      const res = await fetch(apiUrl(url), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -167,7 +168,7 @@ export default function AdminDashboard() {
   const fetchCategories = async () => {
     setLoadingCategories(true);
     try {
-      const res = await fetch('/api/categories');
+      const res = await fetch(apiUrl('/api/categories'));
       if (res.ok) {
         const data = await res.json();
         setCategories(data.categories || []);
@@ -183,7 +184,7 @@ export default function AdminDashboard() {
   const fetchCustomRequests = async () => {
     setLoadingRequests(true);
     try {
-      const res = await fetch('/api/custom-requests', {
+      const res = await fetch(apiUrl('/api/custom-requests'), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -201,7 +202,7 @@ export default function AdminDashboard() {
     e.preventDefault();
     if (!categoryForm.name.trim()) return;
     try {
-      const res = await fetch('/api/categories', {
+      const res = await fetch(apiUrl('/api/categories'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -224,7 +225,7 @@ export default function AdminDashboard() {
   const handleDeleteCategory = async (catId) => {
     if (!window.confirm('Delete this category?')) return;
     try {
-      const res = await fetch(`/api/categories/${catId}`, {
+      const res = await fetch(apiUrl(`/api/categories/${catId}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -236,7 +237,7 @@ export default function AdminDashboard() {
 
   const handleUpdateRequestStatus = async (reqId, status) => {
     try {
-      const res = await fetch(`/api/custom-requests/${reqId}`, {
+      const res = await fetch(apiUrl(`/api/custom-requests/${reqId}`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -392,7 +393,7 @@ export default function AdminDashboard() {
         : '/api/products';
       const method = editingProduct ? 'PUT' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await fetch(apiUrl(url), {
         method,
         headers: {
           'Content-Type': 'application/json',
@@ -418,7 +419,7 @@ export default function AdminDashboard() {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
 
     try {
-      const res = await fetch(`/api/products/${prodId}`, {
+      const res = await fetch(apiUrl(`/api/products/${prodId}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -437,7 +438,7 @@ export default function AdminDashboard() {
       if (newStatus) body.orderStatus = newStatus;
       if (newPaymentStatus) body.paymentStatus = newPaymentStatus;
 
-      const res = await fetch(`/api/orders/${orderId}/status`, {
+      const res = await fetch(apiUrl(`/api/orders/${orderId}/status`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -465,7 +466,7 @@ export default function AdminDashboard() {
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('/api/settings', {
+      const res = await fetch(apiUrl('/api/settings'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X, Sparkles, ArrowRight, Gift } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import { apiUrl } from '../utils/api';
 import { HAMPER_CATEGORIES, PLACEHOLDER_PRODUCTS } from '../data/catalog';
 
 export default function GiftHampers() {
@@ -14,7 +15,7 @@ export default function GiftHampers() {
     let active = true;
     const load = async () => {
       try {
-        const res = await fetch('/api/products?type=ready_made&limit=100');
+        const res = await fetch(apiUrl('/api/products?type=ready_made&limit=100'));
         if (!res.ok) return;
         const data = await res.json();
         if (!active) return;

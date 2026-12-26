@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, SlidersHorizontal, X, Gift, Sparkles } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import { apiUrl } from '../utils/api';
 import {
   CATEGORY_GROUPS,
   JEWELLERY_CATEGORIES,
@@ -32,7 +33,7 @@ export default function Shop() {
     let active = true;
     const fetchCatalog = async () => {
       try {
-        const res = await fetch('/api/products?limit=100');
+        const res = await fetch(apiUrl('/api/products?limit=100'));
         if (!res.ok) return;
         const data = await res.json();
         if (active && data.products && data.products.length > 0) {

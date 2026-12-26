@@ -16,6 +16,7 @@ import { formatPrice, calculateDiscountPercent } from '../utils/currency';
 import { useCart } from '../context/CartContext';
 import MediaPlaceholder from '../components/MediaPlaceholder';
 import { PLACEHOLDER_PRODUCTS } from '../data/catalog';
+import { apiUrl } from '../utils/api';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -34,7 +35,7 @@ export default function ProductDetail() {
       setLoading(true);
       setActiveImageIndex(0);
       try {
-        const res = await fetch(`/api/products/${slug}`);
+        const res = await fetch(apiUrl(`/api/products/${slug}`));
         if (res.ok) {
           const data = await res.json();
           if (active && data.product) {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiUrl } from '../utils/api';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -39,7 +40,7 @@ export default function Home() {
     let active = true;
     const loadCatalog = async () => {
       try {
-        const res = await fetch('/api/products?limit=40');
+        const res = await fetch(apiUrl('/api/products?limit=40'));
         if (!res.ok) return;
         const data = await res.json();
         const products = data.products || [];

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiUrl } from '../utils/api';
 import { useNavigate } from 'react-router-dom';
 import {
   Sparkles,
@@ -98,7 +99,7 @@ export default function HamperBuilder() {
     const fetchCatalog = async () => {
       const fallbackItems = PLACEHOLDER_PRODUCTS.filter((p) => p.isBuilderItem);
       try {
-        const res = await fetch('/api/products/builder/catalog');
+        const res = await fetch(apiUrl('/api/products/builder/catalog'));
         if (res.ok) {
           const data = await res.json();
           if (data.items && data.items.length > 0) {

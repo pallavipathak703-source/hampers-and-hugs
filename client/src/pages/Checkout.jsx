@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { apiUrl } from '../utils/api';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -130,7 +131,7 @@ export default function Checkout() {
         customerNotes,
       };
 
-      const res = await fetch('/api/orders', {
+      const res = await fetch(apiUrl('/api/orders'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

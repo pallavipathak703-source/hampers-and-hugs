@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { apiUrl } from '../utils/api';
 
 const ConfigContext = createContext();
 
@@ -71,7 +72,7 @@ export const ConfigProvider = ({ children }) => {
   const fetchConfig = async () => {
     try {
       // 1. Fetch store settings
-      const settingsRes = await fetch('/api/settings');
+      const settingsRes = await fetch(apiUrl('/api/settings'));
       if (settingsRes.ok) {
         const settingsData = await settingsRes.json();
         if (settingsData.settings) {
@@ -80,7 +81,7 @@ export const ConfigProvider = ({ children }) => {
       }
 
       // 2. Fetch payment config
-      const paymentRes = await fetch('/api/payment/config');
+      const paymentRes = await fetch(apiUrl('/api/payment/config'));
       if (paymentRes.ok) {
         const payData = await paymentRes.json();
         setPaymentConfig(payData);

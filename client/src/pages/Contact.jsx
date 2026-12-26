@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiUrl } from '../utils/api';
 import { useSearchParams } from 'react-router-dom';
 import { Mail, Phone, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react';
 import { useConfig } from '../context/ConfigContext';
@@ -34,7 +35,7 @@ export default function Contact() {
     setSubmitNote('');
 
     try {
-      const res = await fetch('/api/custom-requests', {
+      const res = await fetch(apiUrl('/api/custom-requests'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
