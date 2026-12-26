@@ -15,22 +15,55 @@ const PORT = process.env.PORT || 5000;
 // Connect to MongoDB
 connectDB();
 
-// CORS configuration (allow Vite client)
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  process.env.CLIENT_URL,
-].filter(Boolean);
+// CORS configuration
+const isProduction = process.env.NODE_ENV === 'production';
+
+const normalizeOrigin = (value) => {
+  if (!value || typeof value !== 'string') return null;
+  try {
+    const parsed = new URL(value.trim());
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+};
+
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const devOrigins = isProduction
+  ? []
+  : ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174'];
+
+const allowedOrigins = new Set([...envOrigins, ...devOrigins]);
+
+if (isProduction && envOrigins.length === 0) {
+  console.warn('⚠️ CLIENT_URL is not set (or invalid) in production; cross-origin browser requests will be blocked.');
+}
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // allow requests with no origin (like mobile apps, curl, postman)
+      // Allow requests with no Origin header (health checks, curl, server-to-server, mobile apps)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) !== -1 || origin.startsWith('http://localhost:')) {
+
+      const normalized = normalizeOrigin(origin);
+      if (!normalized) return callback(null, false);
+
+      if (allowedOrigins.has(normalized)) {
         return callback(null, true);
       }
-      return callback(null, true); // Dev convenience
+
+      // Allow any localhost/127.0.0.1 port during local development only
+      if (!isProduction && (normalized.startsWith('http://localhost:') || normalized.startsWith('http://127.0.0.1:'))) {
+        return callback(null, true);
+      }
+
+      // Safely deny disallowed origins without throwing a 500 error
+      return callback(null, false);
     },
     credentials: true,
   })
