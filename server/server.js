@@ -4,6 +4,7 @@ const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
+const { getDbStatus } = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
 
 // Load environment variables
@@ -77,13 +78,15 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-// Health Check
+// Health Check (never exposes secrets or connection strings)
 app.get('/api/health', (req, res) => {
+  const database = getDbStatus();
   res.status(200).json({
-    status: 'online',
+    status: database.connected ? 'online' : 'degraded',
     timestamp: new Date().toISOString(),
     service: 'Hampers & Hugs API',
     tagline: 'A little hamper, a lot of hugs.',
+    database,
   });
 });
 

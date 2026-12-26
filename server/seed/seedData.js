@@ -587,8 +587,8 @@ const placeholderProducts = [
 const seedDB = async () => {
   try {
     const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/hampers_and_hugs';
-    console.log(`Connecting to MongoDB at: ${mongoUri}`);
-    await mongoose.connect(mongoUri);
+    const conn = await mongoose.connect(mongoUri);
+    console.log(`Connected to MongoDB host: ${conn.connection.host} (db: ${conn.connection.name})`);
 
     // 1. Settings
     const existingSettings = await Setting.findOne();
