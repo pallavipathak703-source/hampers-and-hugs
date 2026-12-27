@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { apiUrl } from '../utils/api';
+import { apiUrl, parseJsonResponse, getFriendlyFetchError } from '../utils/api';
 
 const AuthContext = createContext();
 
@@ -8,30 +8,25 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem('hnh_admin_token') || null);
   const [loading, setLoading] = useState(true);
 
-  // Check auth on mount
+  // Check auth on mount (supports both HTTP-only cookie and Bearer token)
   useEffect(() => {
     const checkAuth = async () => {
-      if (!token) {
-        setLoading(false);
-        return;
-      }
       try {
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
         const res = await fetch(apiUrl('/api/auth/me'), {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: 'include',
+          headers,
         });
         if (res.ok) {
-          const data = await res.json();
-          setAdmin(data.admin);
-        } else {
-          // Token invalid
+          const data = await parseJsonResponse(res);
+          setAdmin(data.admin || null);
+        } else if (res.status === 401) {
           localStorage.removeItem('hnh_admin_token');
           setToken(null);
           setAdmin(null);
         }
       } catch (err) {
-        console.warn('Auth check failed:', err.message);
+        console.warn('Auth check failed:', getFriendlyFetchError(err));
       } finally {
         setLoading(false);
       }
@@ -44,38 +39,39 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ usernameOrEmail, password }),
       });
 
-      const data = await res.json();
+      const data = await parseJsonResponse(res);
 
       if (!res.ok) {
-        throw new Error(data.message || 'Login failed');
+        return { success: false, message: data.message || 'Login failed' };
       }
 
       setAdmin(data.admin);
-      setToken(data.token);
-      localStorage.setItem('hnh_admin_token', data.token);
+      if (data.token) {
+        setToken(data.token);
+        localStorage.setItem('hnh_admin_token', data.token);
+      }
       return { success: true };
     } catch (err) {
-      return { success: false, message: err.message };
+      return { success: false, message: getFriendlyFetchError(err, 'Login failed') };
     }
   };
 
   const logout = async () => {
     try {
-      if (token) {
-        await fetch(apiUrl('/api/auth/logout'), {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-      }
-    } catch (e) {
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      await fetch(apiUrl('/api/auth/logout'), {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+      });
+    } catch {
       // Ignore network errors on logout
     } finally {
       setAdmin(null);

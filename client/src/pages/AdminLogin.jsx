@@ -57,7 +57,7 @@ export default function AdminLogin() {
             <span>Protected Admin Area</span>
           </div>
           <p className="text-[11px] text-stone-600">
-            Sign in using the administrator credentials configured in your server environment (<code className="bg-white px-1 py-0.5 rounded border border-blush-200 font-mono">server/.env</code>).
+            Sign in with an authorized Hampers &amp; Hugs administrator username or email and password.
           </p>
         </div>
 

@@ -20,8 +20,16 @@ const protectAdmin = async (req, res, next) => {
     });
   }
 
+  const jwtSecret = typeof process.env.JWT_SECRET === 'string' ? process.env.JWT_SECRET.trim() : '';
+  if (!jwtSecret) {
+    return res.status(503).json({
+      success: false,
+      message: 'Authentication service is not configured.',
+    });
+  }
+
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, jwtSecret);
     const admin = await Admin.findById(decoded.id).select('-password');
 
     if (!admin) {

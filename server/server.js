@@ -74,6 +74,8 @@ app.use(
       return callback(null, false);
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Setup-Token', 'X-Diagnostic-Token'],
   })
 );
 

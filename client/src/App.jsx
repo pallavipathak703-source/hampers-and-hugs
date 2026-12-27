@@ -20,6 +20,7 @@ import Contact from './pages/Contact';
 import FAQ from './pages/FAQ';
 import PolicyPage from './pages/PolicyPage';
 import AdminLogin from './pages/AdminLogin';
+import AdminSetup from './pages/AdminSetup';
 import AdminDashboard from './pages/AdminDashboard';
 
 import { ConfigProvider } from './context/ConfigContext';
@@ -64,6 +65,7 @@ export default function App() {
                   <Route path="/return-refund-policy" element={<PolicyPage type="returns" />} />
                   <Route path="/privacy-policy" element={<PolicyPage type="privacy" />} />
                   <Route path="/admin/login" element={<AdminLogin />} />
+                  <Route path="/admin/setup" element={<AdminSetup />} />
                   <Route
                     path="/admin"
                     element={
